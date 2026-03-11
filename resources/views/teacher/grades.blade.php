@@ -130,100 +130,181 @@ document.addEventListener('DOMContentLoaded', function () {
 </aside>
 
 
-    <!-- ================= MAIN CONTENT ================= -->
-    <main :class="sidebarOpen ? 'ml-72' : 'ml-20'" class="flex-1 p-6 transition-all duration-300 space-y-6">
+<!-- ================= MAIN CONTENT ================= -->
+<main :class="sidebarOpen ? 'ml-72' : 'ml-20'" class="flex-1 p-6 transition-all duration-300 space-y-8 bg-gradient-to-br from-slate-50 to-gray-100 min-h-screen">
 
-    <div class="bg-white/80 backdrop-blur rounded-2xl shadow-md p-5 border border-gray-200">
-       
+    <!-- ================= MODERN HEADER ================= -->
+    <div class="bg-white/80 backdrop-blur-xl rounded-3xl shadow-sm border border-white/50 p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 transition-all duration-500 hover:shadow-xl hover:shadow-indigo-500/5 group">
 
+        <!-- Left Section: Back + Title -->
+        <div class="flex items-center gap-6">
+            <!-- Back Button -->
+            <a href="{{ route('teacher.dashboard') }}"
+               class="flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-50 text-indigo-600 font-medium hover:from-indigo-600 hover:to-violet-600 hover:text-white hover:scale-110 hover:rotate-1 transition-all duration-300 shadow-sm hover:shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     fill="none"
+                     viewBox="0 0 24 24"
+                     stroke-width="2.5"
+                     stroke="currentColor"
+                     class="w-6 h-6 transition-transform duration-300 group-hover:-translate-x-1">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+            </a>
 
-            <div class="flex items-center gap-3 flex-wrap">
-
-                <!-- Back Button -->
-                <a href="{{ route('teacher.dashboard') }}"
-                  class="group relative flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-200
-{{ request()->routeIs('teacher.dashboard') ? 'bg-gradient-to-r from-indigo-500 to-indigo-600 text-white shadow-md scale-[1.02]' : 'hover:bg-indigo-50 hover:text-indigo-600 hover:scale-[1.02]' }}">
-                    <svg xmlns="http://www.w3.org/2000/svg"
-                         fill="none"
-                         viewBox="0 0 24 24"
-                         stroke-width="2"
-                         stroke="currentColor"
-                         class="w-5 h-5 group-hover:-translate-x-0.5 transition-transform">
-                        <path stroke-linecap="round"
-                              stroke-linejoin="round"
-                              d="M15 19l-7-7 7-7" />
-                    </svg>
-                </a>
-
-                <h1 class="text-2xl md:text-3xl font-extrabold text-gray-800 flex items-center gap-2">
-                    Grades
-                    <span class="text-indigo-600">
-                        – {{ $section->year_level }} {{ $section->name }}
+            <!-- Title Block -->
+            <div class="space-y-1">
+                <div class="flex items-center gap-3">
+                    <span class="px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold tracking-wider uppercase">
+                        Section
+                    </span>
+                    <span class="text-sm text-gray-400 font-medium">
+                        {{ $section->schoolYear?->name ?? 'Current Year' }}
+                    </span>
+                </div>
+                <h1 class="text-3xl lg:text-4xl font-black text-gray-900 tracking-tight">
+                    {{ $section->year_level }} 
+                    <span class="text-indigo-600 relative">
+                        {{ $section->name }}
+                        <svg class="absolute -bottom-2 left-0 w-full h-3 text-indigo-200 -z-10" viewBox="0 0 100 10" preserveAspectRatio="none">
+                            <path d="M0 5 Q 50 10 100 5" stroke="currentColor" stroke-width="8" fill="none" opacity="0.3"/>
+                        </svg>
                     </span>
                 </h1>
             </div>
+        </div>
 
-            <!-- Subtitle -->
-            <p class="text-sm text-gray-600 flex items-center gap-2 pl-14">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
-                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+        <!-- Right Section: Stats -->
+        <div class="flex items-center gap-6">
+            <div class="text-right">
+                <p class="text-3xl font-black text-gray-900">{{ count($section->students) }}</p>
+                <p class="text-sm text-gray-500 font-medium uppercase tracking-wide">Students</p>
+            </div>
+            <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-emerald-400 to-teal-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
                 </svg>
-                School Year:
-                <span class="font-semibold text-gray-700">
-                    {{ $section->schoolYear?->name ?? 'N/A' }}
-                </span>
-            </p>
-
+            </div>
         </div>
+    </div>
 
-        <!-- Student Table -->
-        <div class="overflow-auto rounded-xl border border-gray-200 shadow bg-white">
-            <table class="min-w-full text-sm divide-y divide-gray-200">
-                <thead class="bg-gray-100 font-semibold text-gray-700">
-                    <tr>
-                        <th class="border px-3 py-2">No.</th>
-                        <th class="border px-3 py-2 text-left">Student</th>
-                        <th class="border px-3 py-2 text-center">Action</th>
-                    </tr>
-                </thead>
+    <!-- ================= CUSTOM ANIMATIONS ================= -->
+    <style>
+    @keyframes fadeInUp {
+      0% { opacity: 0; transform: translateY(20px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes slideInLeft {
+      0% { opacity: 0; transform: translateX(-20px); }
+      100% { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+    @keyframes shimmer {
+      0% { background-position: -1000px 0; }
+      100% { background-position: 1000px 0; }
+    }
+    .animate-fadeInUp {
+      animation: fadeInUp 0.6s ease-out forwards;
+    }
+    .animate-slideInLeft {
+      animation: slideInLeft 0.6s ease-out forwards;
+    }
+    .animate-float {
+      animation: float 6s ease-in-out infinite;
+    }
+    .stagger-1 { animation-delay: 0.1s; }
+    .stagger-2 { animation-delay: 0.2s; }
+    .stagger-3 { animation-delay: 0.3s; }
+    .stagger-4 { animation-delay: 0.4s; }
+    .stagger-5 { animation-delay: 0.5s; }
+    .stagger-6 { animation-delay: 0.6s; }
+    </style>
 
-                <tbody class="divide-y divide-gray-100">
-                @foreach($section->students as $i => $student)
-                    <tr class="hover:bg-gray-50 transition">
-                        <td class="border px-3 py-2">{{ $i + 1 }}</td>
+    <!-- ================= STUDENT GRID ================= -->
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 gap-6">
+        @foreach($section->students as $index => $student)
+        @php $delayClass = 'stagger-' . (($index % 6) + 1); @endphp
+        <div class="group bg-white rounded-3xl shadow-sm border border-gray-100 overflow-hidden hover:shadow-2xl hover:shadow-indigo-500/10 hover:-translate-y-2 transition-all duration-500 animate-fadeInUp {{ $delayClass }}">
+            
+            <!-- Card Header with Gradient -->
+            <div class="h-24 bg-gradient-to-br from-indigo-500 via-violet-500 to-purple-600 relative overflow-hidden">
+                <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-50"></div>
+                <div class="absolute -bottom-10 -right-10 w-32 h-32 bg-white/20 rounded-full blur-2xl"></div>
+            </div>
 
-                        <td class="px-5 py-4">
-                            <div class="flex items-center gap-4">
-                                <img src="{{ $student->photo ? asset('storage/'.$student->photo) : asset('images/photo-placeholder.png') }}"
-                                     class="w-12 h-12 rounded-full object-cover shadow"
-                                     alt="Photo">
-                                <div>
-                                    <p class="font-semibold text-gray-800 leading-tight">
-                                        {{ $student->last_name }},
-                                        {{ $student->first_name }}
-                                        {{ $student->middle_name ?? '' }}
-                                        {{ $student->suffix ?? '' }}
-                                    </p>
-                                    <p class="text-xs text-gray-500 mt-1">
-                                        S-ID: {{ $student->school_id ?? 'N/A' }}
-                                    </p>
-                                </div>
-                            </div>
-                        </td>
+            <!-- Card Content -->
+            <div class="px-6 pb-6 relative">
+                <!-- Avatar -->
+                <div class="relative -mt-12 mb-4">
+                    <div class="w-24 h-24 rounded-2xl p-1 bg-white shadow-lg inline-block">
+                        <img src="{{ $student->photo ? asset('storage/'.$student->photo) : asset('images/photo-placeholder.png') }}"
+                             class="w-full h-full rounded-xl object-cover bg-gray-100"
+                             alt="{{ $student->first_name }}'s photo">
+                    </div>
+                    <div class="absolute -bottom-1 -right-1 w-8 h-8 bg-emerald-500 rounded-full border-4 border-white flex items-center justify-center shadow-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-white" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
+                        </svg>
+                    </div>
+                </div>
 
-                        <td class="border px-3 py-2 text-center">
-                            <button onclick="openReportCard({{ $student->id }})"
-                                    class="bg-indigo-600 text-white px-4 py-1 rounded text-xs hover:bg-indigo-700 transition">
-                                View Report Card
-                            </button>
-                        </td>
-                    </tr>
-                @endforeach
-                </tbody>
-            </table>
+                <!-- Student Info -->
+                <div class="space-y-3">
+                    <div>
+                        <h3 class="font-bold text-lg text-gray-900 leading-tight group-hover:text-indigo-600 transition-colors">
+                            {{ $student->last_name }}, {{ $student->first_name }}
+                        </h3>
+                        <p class="text-sm text-gray-500 mt-1">
+                            {{ $student->middle_name ?? '' }} {{ $student->suffix ?? '' }}
+                        </p>
+                    </div>
+
+                    <!-- Meta Info -->
+                    <div class="flex items-center gap-3 pt-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-100 text-gray-600 text-xs font-semibold">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm1-12a1 1 0 10-2 0v4a1 1 0 00.293.707l2.828 2.829a1 1 0 101.415-1.415L11 9.586V6z" clip-rule="evenodd" />
+                            </svg>
+                            ID: {{ $student->school_id ?? 'N/A' }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="mt-6 pt-4 border-t border-gray-100">
+                    <button onclick="openReportCard({{ $student->id }})"
+                            class="w-full group/btn relative overflow-hidden bg-gray-900 text-white px-6 py-3.5 rounded-xl font-semibold text-sm hover:bg-indigo-600 transition-all duration-300 flex items-center justify-center gap-2 shadow-lg shadow-gray-900/20 hover:shadow-indigo-500/30">
+                        <span class="relative z-10 flex items-center gap-2">
+                            View Report Card
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 transition-transform duration-300 group-hover/btn:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7" />
+                            </svg>
+                        </span>
+                        <div class="absolute inset-0 bg-gradient-to-r from-indigo-600 to-violet-600 translate-y-full group-hover/btn:translate-y-0 transition-transform duration-300"></div>
+                    </button>
+                </div>
+            </div>
         </div>
+        @endforeach
+    </div>
 
-    </main>
+    <!-- Empty State (shown when no students) -->
+    @if(count($section->students) === 0)
+    <div class="text-center py-20 animate-fadeInUp">
+        <div class="w-24 h-24 mx-auto mb-6 rounded-full bg-gray-100 flex items-center justify-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+        </div>
+        <h3 class="text-xl font-bold text-gray-900 mb-2">No students found</h3>
+        <p class="text-gray-500">This section doesn't have any enrolled students yet.</p>
+    </div>
+    @endif
+
+</main>
+
 </div>
 
 

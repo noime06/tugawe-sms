@@ -24,458 +24,581 @@
 
 <!-- SIDEBAR -->
 <aside
-x-data="{ sidebarOpen: true }"
-class="bg-white/80 backdrop-blur-xl shadow-2xl border-r border-gray-200 
-flex flex-col transition-all duration-300 ease-in-out
-h-screen sticky top-0"
-:class="sidebarOpen ? 'w-64' : 'w-20'"
+x-data="{ sidebarOpen: true, activeDropdown: null }"
+class="bg-white/90 backdrop-blur-2xl shadow-2xl shadow-indigo-500/5 border-r border-gray-200/80 
+flex flex-col transition-all duration-500 ease-[cubic-bezier(0.4,0,0.2,1)]
+h-screen sticky top-0 z-50"
+:class="sidebarOpen ? 'w-72' : 'w-20'"
 >
 
 <!-- HEADER -->
-<div class="flex items-center justify-between p-4 border-b">
+<div class="flex items-center justify-between p-5 border-b border-gray-100">
+    <div class="flex items-center gap-3 overflow-hidden" x-show="sidebarOpen" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-x-4" x-transition:enter-end="opacity-100 translate-x-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-500/30">
+            <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+            </svg>
+        </div>
+        <span class="font-black text-gray-900 text-lg tracking-tight whitespace-nowrap">
+            Admin Panel
+        </span>
+    </div>
 
-<span
-class="font-bold text-gray-800 text-lg tracking-wide"
-x-show="sidebarOpen"
-x-transition>
-Admin Panel
-</span>
-
-<button
-@click="sidebarOpen = !sidebarOpen"
-class="p-2 rounded-lg hover:bg-indigo-50 hover:scale-110 transition">
-
-<svg xmlns="http://www.w3.org/2000/svg"
-class="w-6 h-6 text-gray-700"
-fill="none"
-stroke="currentColor"
-stroke-width="2"
-viewBox="0 0 24 24">
-
-<path stroke-linecap="round"
-stroke-linejoin="round"
-d="M4 6h16M4 12h16M4 18h16"/>
-
-</svg>
-</button>
-
+    <button
+    @click="sidebarOpen = !sidebarOpen"
+    class="p-2.5 rounded-xl hover:bg-indigo-50 hover:text-indigo-600 hover:scale-110 transition-all duration-300 ml-auto"
+    :class="!sidebarOpen && 'mx-auto'">
+        <svg xmlns="http://www.w3.org/2000/svg"
+        class="w-5 h-5 text-gray-600 transition-transform duration-500"
+        :class="!sidebarOpen && 'rotate-180'"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 17l-5-5m0 0l5-5m-5 5h12"/>
+        </svg>
+    </button>
 </div>
 
 
 <!-- USER PROFILE -->
-<div class="p-4 border-b">
+<div class="p-5 border-b border-gray-100">
+    @php
+    $first = auth()->user()->first_name;
+    $last = auth()->user()->last_name;
+    $initials = strtoupper(substr($first,0,1) . substr($last,0,1));
+    @endphp
 
-@php
-$first = auth()->user()->first_name;
-$last = auth()->user()->last_name;
-$initials = strtoupper(substr($first,0,1) . substr($last,0,1));
-@endphp
+    <div class="flex items-center gap-4" :class="!sidebarOpen && 'justify-center'">
+        <div class="relative group">
+            <!-- Avatar -->
+            <div class="w-12 h-12 flex items-center justify-center rounded-2xl bg-gradient-to-br from-indigo-500 via-indigo-600 to-violet-600 text-white font-bold text-lg shadow-lg shadow-indigo-500/30 group-hover:shadow-xl group-hover:shadow-indigo-500/40 transition-all duration-300 group-hover:scale-105">
+                {{ $initials }}
+            </div>
+            <!-- Online indicator -->
+            <span class="absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 bg-emerald-500 border-3 border-white rounded-full shadow-sm"></span>
+            <!-- Hover tooltip -->
+            <div class="absolute left-full ml-3 px-3 py-1.5 bg-gray-900 text-white text-xs font-medium rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 whitespace-nowrap pointer-events-none" x-show="!sidebarOpen">
+                Online
+            </div>
+        </div>
 
-<div class="flex items-center gap-3">
-
-<div class="relative">
-
-<!-- Avatar -->
-<div class="w-11 h-11 flex items-center justify-center rounded-full bg-gradient-to-r from-indigo-500 to-indigo-700 text-white font-bold shadow-md">
-{{ $initials }}
-</div>
-
-<!-- Online indicator -->
-<span class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 border-2 border-white rounded-full"></span>
-
-</div>
-
-<div x-show="sidebarOpen" x-transition>
-
-<p class="text-sm font-semibold text-gray-800 leading-tight">
-
-{{ auth()->user()->first_name }}
-{{ auth()->user()->middle_name }}
-{{ auth()->user()->last_name }}
-{{ auth()->user()->suffix }}
-
-</p>
-
-<p class="text-xs text-gray-500 truncate">
-{{ auth()->user()->email }}
-</p>
-
-</div>
-
-</div>
-
+        <div x-show="sidebarOpen" x-transition:enter="transition ease-out duration-300 delay-100" x-transition:enter-start="opacity-0" x-transition:enter-end="opacity-100" class="overflow-hidden">
+            <p class="text-sm font-bold text-gray-900 leading-tight truncate">
+                {{ auth()->user()->first_name }}
+                {{ auth()->user()->last_name }}
+            </p>
+            <p class="text-xs text-gray-500 truncate mt-0.5">
+                {{ auth()->user()->email }}
+            </p>
+            <span class="inline-flex items-center gap-1.5 mt-2 px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold uppercase tracking-wider">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+                Administrator
+            </span>
+        </div>
+    </div>
 </div>
 
 
 <!-- NAVIGATION -->
-<div class="flex flex-col gap-2 p-3 flex-1 text-gray-600">
+<div class="flex flex-col gap-1 p-4 flex-1 overflow-y-auto scrollbar-thin">
+    
+    <!-- Section Label -->
+    <div class="px-3 mb-2" x-show="sidebarOpen">
+        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Main Menu</span>
+    </div>
 
+    <!-- Dashboard -->
+    <a href="{{ route('admin.dashboard') }}"
+    class="group relative flex items-center gap-3.5 px-3.5 py-3 rounded-xl transition-all duration-300 ease-out
+    {{ request()->routeIs('admin.dashboard') ? 'bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-lg shadow-indigo-500/30' : 'hover:bg-indigo-50/80 hover:text-indigo-600' }}"
+    :class="!sidebarOpen && 'justify-center'">
+        
+        <div class="relative">
+            <svg xmlns="http://www.w3.org/2000/svg"
+            class="w-5 h-5 transition-transform duration-300 {{ request()->routeIs('admin.dashboard') ? '' : 'group-hover:scale-110' }}"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24">
+                <path d="M3 13h8V3H3zM13 21h8V11h-8zM13 3h8v6h-8zM3 21h8v-6H3z"/>
+            </svg>
+            <!-- Active indicator -->
+            @if(request()->routeIs('admin.dashboard'))
+            <span class="absolute -top-1 -right-1 w-2 h-2 bg-white rounded-full animate-pulse"></span>
+            @endif
+        </div>
 
-<!-- Dashboard -->
-<a href="{{ route('admin.dashboard') }}"
-class="group relative flex items-center gap-3 px-3 py-2 rounded-xl transition-all duration-200
-{{ request()->routeIs('admin.dashboard') ? 'bg-gradient-to-r from-indigo-500 to-indigo-600 text-white shadow-md scale-[1.02]' : 'hover:bg-indigo-50 hover:text-indigo-600 hover:scale-[1.02]' }}">
+        <span class="font-medium text-sm whitespace-nowrap" x-show="sidebarOpen" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 -translate-x-2" x-transition:enter-end="opacity-100 translate-x-0">Dashboard</span>
+        
+        <!-- Tooltip for collapsed state -->
+        <div class="absolute left-full ml-4 px-3 py-2 bg-gray-900 text-white text-xs font-medium rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-300 whitespace-nowrap pointer-events-none shadow-xl" x-show="!sidebarOpen">
+            Dashboard
+            <div class="absolute left-0 top-1/2 -translate-x-1 -translate-y-1/2 border-4 border-transparent border-r-gray-900"></div>
+        </div>
+    </a>
 
-<svg xmlns="http://www.w3.org/2000/svg"
-class="w-5 h-5 group-hover:scale-110 transition"
-fill="none"
-stroke="currentColor"
-stroke-width="2"
-viewBox="0 0 24 24">
+    <!-- Profile -->
+    <a href="{{ route('profile.edit') }}"
+    class="group relative flex items-center gap-3.5 px-3.5 py-3 rounded-xl hover:bg-indigo-50/80 hover:text-indigo-600 transition-all duration-300 ease-out {{ request()->routeIs('profile.edit') ? 'bg-indigo-50 text-indigo-600' : '' }}"
+    :class="!sidebarOpen && 'justify-center'">
+        
+        <svg xmlns="http://www.w3.org/2000/svg"
+        class="w-5 h-5 transition-transform duration-300 group-hover:scale-110"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        viewBox="0 0 24 24">
+            <circle cx="12" cy="7" r="4"/>
+            <path d="M5.5 21a7.5 7.5 0 0 1 13 0"/>
+        </svg>
 
-<path d="M3 13h8V3H3zM13 21h8V11h-8zM13 3h8v6h-8zM3 21h8v-6H3z"/>
+        <span class="font-medium text-sm whitespace-nowrap" x-show="sidebarOpen" x-transition>Profile</span>
+        
+        <div class="absolute left-full ml-4 px-3 py-2 bg-gray-900 text-white text-xs font-medium rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-300 whitespace-nowrap pointer-events-none shadow-xl" x-show="!sidebarOpen">
+            Profile
+            <div class="absolute left-0 top-1/2 -translate-x-1 -translate-y-1/2 border-4 border-transparent border-r-gray-900"></div>
+        </div>
+    </a>
 
-</svg>
+    <!-- Section Label -->
+    <div class="px-3 mt-6 mb-2" x-show="sidebarOpen">
+        <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Management</span>
+    </div>
 
-<span x-show="sidebarOpen">Dashboard</span>
+    <!-- Manage Users -->
+    <button onclick="openManageUsersModal()"
+    class="group relative flex items-center gap-3.5 px-3.5 py-3 rounded-xl hover:bg-indigo-50/80 hover:text-indigo-600 transition-all duration-300 ease-out w-full text-left"
+    :class="!sidebarOpen && 'justify-center'">
+        
+        <svg xmlns="http://www.w3.org/2000/svg"
+        class="w-5 h-5 transition-transform duration-300 group-hover:scale-110"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        viewBox="0 0 24 24">
+            <path d="M17 21v-2a4 4 0 0 0-3-3.87"/>
+            <path d="M7 21v-2a4 4 0 0 1 3-3.87"/>
+            <circle cx="12" cy="7" r="4"/>
+        </svg>
 
-</a>
+        <span class="font-medium text-sm whitespace-nowrap" x-show="sidebarOpen" x-transition>Manage Users</span>
+        
+        <div class="absolute left-full ml-4 px-3 py-2 bg-gray-900 text-white text-xs font-medium rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-300 whitespace-nowrap pointer-events-none shadow-xl" x-show="!sidebarOpen">
+            Manage Users
+            <div class="absolute left-0 top-1/2 -translate-x-1 -translate-y-1/2 border-4 border-transparent border-r-gray-900"></div>
+        </div>
+    </button>
 
+    <!-- Create Admin -->
+    <button onclick="openAddAdminModal()"
+    class="group relative flex items-center gap-3.5 px-3.5 py-3 rounded-xl hover:bg-emerald-50/80 hover:text-emerald-600 transition-all duration-300 ease-out w-full text-left"
+    :class="!sidebarOpen && 'justify-center'">
+        
+        <div class="relative">
+            <svg xmlns="http://www.w3.org/2000/svg"
+            class="w-5 h-5 transition-transform duration-300 group-hover:scale-110"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24">
+                <path d="M12 5v14M5 12h14"/>
+            </svg>
+            <span class="absolute -top-1 -right-1 w-2 h-2 bg-emerald-500 rounded-full border-2 border-white"></span>
+        </div>
 
-<!-- Profile -->
-<a href="{{ route('profile.edit') }}"
-class="group flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-600 hover:scale-[1.02] transition">
+        <span class="font-medium text-sm whitespace-nowrap" x-show="sidebarOpen" x-transition>Create Admin</span>
+        
+        <div class="absolute left-full ml-4 px-3 py-2 bg-gray-900 text-white text-xs font-medium rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-300 whitespace-nowrap pointer-events-none shadow-xl" x-show="!sidebarOpen">
+            Create Admin
+            <div class="absolute left-0 top-1/2 -translate-x-1 -translate-y-1/2 border-4 border-transparent border-r-gray-900"></div>
+        </div>
+    </button>
 
-<svg xmlns="http://www.w3.org/2000/svg"
-class="w-5 h-5 group-hover:scale-110 transition"
-fill="none"
-stroke="currentColor"
-stroke-width="2"
-viewBox="0 0 24 24">
+    <!-- Reports -->
+    <a href="{{ route('admin.reports') }}"
+    class="group relative flex items-center gap-3.5 px-3.5 py-3 rounded-xl hover:bg-violet-50/80 hover:text-violet-600 transition-all duration-300 ease-out {{ request()->routeIs('admin.reports') ? 'bg-violet-50 text-violet-600' : '' }}"
+    :class="!sidebarOpen && 'justify-center'">
+        
+        <svg xmlns="http://www.w3.org/2000/svg"
+        class="w-5 h-5 transition-transform duration-300 group-hover:scale-110"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        viewBox="0 0 24 24">
+            <path d="M3 3v18h18"/>
+            <path d="M7 15l4-4 4 4 5-5"/>
+        </svg>
 
-<circle cx="12" cy="7" r="4"/>
-<path d="M5.5 21a7.5 7.5 0 0 1 13 0"/>
+        <span class="font-medium text-sm whitespace-nowrap" x-show="sidebarOpen" x-transition>Reports</span>
+        
+        <div class="absolute left-full ml-4 px-3 py-2 bg-gray-900 text-white text-xs font-medium rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-300 whitespace-nowrap pointer-events-none shadow-xl" x-show="!sidebarOpen">
+            Reports
+            <div class="absolute left-0 top-1/2 -translate-x-1 -translate-y-1/2 border-4 border-transparent border-r-gray-900"></div>
+        </div>
+    </a>
 
-</svg>
+    <!-- Graduation -->
+    <a href="{{ route('admin.students.graduation') }}"
+    class="group relative flex items-center gap-3.5 px-3.5 py-3 rounded-xl hover:bg-amber-50/80 hover:text-amber-600 transition-all duration-300 ease-out {{ request()->routeIs('admin.students.graduation') ? 'bg-amber-50 text-amber-600' : '' }}"
+    :class="!sidebarOpen && 'justify-center'">
+        
+        <svg xmlns="http://www.w3.org/2000/svg"
+        class="w-5 h-5 transition-transform duration-300 group-hover:scale-110"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        viewBox="0 0 24 24">
+            <path d="M22 10L12 5 2 10l10 5 10-5z"/>
+            <path d="M6 12v5a6 3 0 0 0 12 0v-5"/>
+        </svg>
 
-<span x-show="sidebarOpen">Profile</span>
+        <span class="font-medium text-sm whitespace-nowrap" x-show="sidebarOpen" x-transition>Graduation</span>
+        
+        <div class="absolute left-full ml-4 px-3 py-2 bg-gray-900 text-white text-xs font-medium rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-300 whitespace-nowrap pointer-events-none shadow-xl" x-show="!sidebarOpen">
+            Graduation
+            <div class="absolute left-0 top-1/2 -translate-x-1 -translate-y-1/2 border-4 border-transparent border-r-gray-900"></div>
+        </div>
+    </a>
 
-</a>
+    <!-- Issue School IDs -->
+    <button onclick="openSectionModal()"
+    class="group relative flex items-center gap-3.5 px-3.5 py-3 rounded-xl hover:bg-cyan-50/80 hover:text-cyan-600 transition-all duration-300 ease-out w-full text-left"
+    :class="!sidebarOpen && 'justify-center'">
+        
+        <svg xmlns="http://www.w3.org/2000/svg"
+        class="w-5 h-5 transition-transform duration-300 group-hover:scale-110"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2"
+        viewBox="0 0 24 24">
+            <rect x="3" y="6" width="18" height="12" rx="2"/>
+            <path d="M7 10h6M7 14h4"/>
+        </svg>
 
+        <span class="font-medium text-sm whitespace-nowrap" x-show="sidebarOpen" x-transition>Issue School IDs</span>
+        
+        <div class="absolute left-full ml-4 px-3 py-2 bg-gray-900 text-white text-xs font-medium rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-300 whitespace-nowrap pointer-events-none shadow-xl" x-show="!sidebarOpen">
+            Issue School IDs
+            <div class="absolute left-0 top-1/2 -translate-x-1 -translate-y-1/2 border-4 border-transparent border-r-gray-900"></div>
+        </div>
+    </button>
 
-<!-- Manage Users -->
-<button onclick="openManageUsersModal()"
-class="group flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-600 hover:scale-[1.02] transition w-full text-left">
+    <!-- SCHOOL YEAR -->
+    <div class="mt-6 mx-2" x-show="sidebarOpen" x-transition>
+        <div class="bg-gradient-to-br from-gray-50 to-gray-100/50 p-4 rounded-2xl border border-gray-200/60 shadow-inner">
+            <div class="flex items-center gap-2 mb-3">
+                <svg class="w-4 h-4 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+                </svg>
+                <span class="text-[10px] font-bold text-gray-500 uppercase tracking-widest">Active School Year</span>
+            </div>
 
-<svg xmlns="http://www.w3.org/2000/svg"
-class="w-5 h-5 group-hover:scale-110 transition"
-fill="none"
-stroke="currentColor"
-stroke-width="2"
-viewBox="0 0 24 24">
-
-<path d="M17 21v-2a4 4 0 0 0-3-3.87"/>
-<path d="M7 21v-2a4 4 0 0 1 3-3.87"/>
-<circle cx="12" cy="7" r="4"/>
-
-</svg>
-
-<span x-show="sidebarOpen">Manage Users</span>
-
-</button>
-
-
-<!-- Create Admin -->
-<button onclick="openAddAdminModal()"
-class="group flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-green-50 hover:text-green-600 hover:scale-[1.02] transition">
-
-<svg xmlns="http://www.w3.org/2000/svg"
-class="w-5 h-5 group-hover:scale-110 transition"
-fill="none"
-stroke="currentColor"
-stroke-width="2"
-viewBox="0 0 24 24">
-
-<path d="M12 5v14M5 12h14"/>
-
-</svg>
-
-<span x-show="sidebarOpen">Create Admin</span>
-
-</button>
-
-
-<!-- Reports -->
-<a href="{{ route('admin.reports') }}"
-class="group flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-purple-50 hover:text-purple-600 hover:scale-[1.02] transition">
-
-<svg xmlns="http://www.w3.org/2000/svg"
-class="w-5 h-5 group-hover:scale-110 transition"
-fill="none"
-stroke="currentColor"
-stroke-width="2"
-viewBox="0 0 24 24">
-
-<path d="M3 3v18h18"/>
-<path d="M7 15l4-4 4 4 5-5"/>
-
-</svg>
-
-<span x-show="sidebarOpen">Reports</span>
-
-</a>
-
-
-<!-- Graduation -->
-<a href="{{ route('admin.students.graduation') }}"
-class="group flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-yellow-50 hover:text-yellow-600 hover:scale-[1.02] transition">
-
-<svg xmlns="http://www.w3.org/2000/svg"
-class="w-5 h-5 group-hover:scale-110 transition"
-fill="none"
-stroke="currentColor"
-stroke-width="2"
-viewBox="0 0 24 24">
-
-<path d="M22 10L12 5 2 10l10 5 10-5z"/>
-<path d="M6 12v5a6 3 0 0 0 12 0v-5"/>
-
-</svg>
-
-<span x-show="sidebarOpen">Graduation</span>
-
-</a>
-
-
-<!-- Issue School IDs -->
-<button onclick="openSectionModal()"
-class="group flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-indigo-50 hover:text-indigo-600 hover:scale-[1.02] transition">
-
-<svg xmlns="http://www.w3.org/2000/svg"
-class="w-5 h-5 group-hover:scale-110 transition"
-fill="none"
-stroke="currentColor"
-stroke-width="2"
-viewBox="0 0 24 24">
-
-<rect x="3" y="6" width="18" height="12" rx="2"/>
-<path d="M7 10h6M7 14h4"/>
-
-</svg>
-
-<span x-show="sidebarOpen">Issue School IDs</span>
-
-</button>
-
-
-<!-- SCHOOL YEAR -->
-<div class="bg-gray-50 p-3 rounded-xl mt-3 shadow-inner" x-show="sidebarOpen">
-
-<span class="text-xs font-semibold text-gray-500">
-ACTIVE SCHOOL YEAR
-</span>
-
-<form action="{{ route('admin.schoolyears.activate') }}" method="POST">
-@csrf
-
-<select
-name="school_year"
-onchange="this.form.submit()"
-class="w-full border mt-2 px-2 py-1 rounded-lg text-sm focus:ring-2 focus:ring-indigo-500">
-
-@foreach($schoolYears as $year)
-
-<option value="{{ $year->id }}"
-{{ $year->is_active ? 'selected' : '' }}>
-{{ $year->name }}
-</option>
-
-@endforeach
-
-</select>
-
-</form>
-
-</div>
-
+            <form action="{{ route('admin.schoolyears.activate') }}" method="POST">
+                @csrf
+                <div class="relative">
+                    <select
+                    name="school_year"
+                    onchange="this.form.submit()"
+                    class="w-full appearance-none bg-white border border-gray-200 px-3 py-2.5 rounded-xl text-sm font-medium text-gray-700 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-all cursor-pointer hover:border-indigo-300 shadow-sm">
+                        @foreach($schoolYears as $year)
+                        <option value="{{ $year->id }}" {{ $year->is_active ? 'selected' : '' }}>
+                            {{ $year->name }}
+                        </option>
+                        @endforeach
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none">
+                        <svg class="w-4 h-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/>
+                        </svg>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 
 <!-- LOGOUT -->
-<div class="p-3 border-t">
+<div class="p-4 border-t border-gray-100 mt-auto">
+    <a href="{{ route('logout') }}"
+    onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
+    class="group flex items-center gap-3.5 px-3.5 py-3 rounded-xl text-red-600 hover:bg-red-50 transition-all duration-300 ease-out"
+    :class="!sidebarOpen && 'justify-center'">
+        
+        <div class="relative">
+            <svg xmlns="http://www.w3.org/2000/svg"
+            class="w-5 h-5 transition-transform duration-300 group-hover:scale-110"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            viewBox="0 0 24 24">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                <path d="M16 17l5-5-5-5"/>
+                <path d="M21 12H9"/>
+            </svg>
+        </div>
 
-<a href="{{ route('logout') }}"
-onclick="event.preventDefault(); document.getElementById('logout-form').submit();"
-class="flex items-center gap-3 px-3 py-2 rounded-xl text-red-600 hover:bg-red-50 hover:scale-[1.02] transition">
+        <span class="font-medium text-sm whitespace-nowrap" x-show="sidebarOpen" x-transition>Logout</span>
+        
+        <div class="absolute left-full ml-4 px-3 py-2 bg-red-600 text-white text-xs font-medium rounded-xl opacity-0 group-hover:opacity-100 transition-all duration-300 whitespace-nowrap pointer-events-none shadow-xl" x-show="!sidebarOpen">
+            Logout
+            <div class="absolute left-0 top-1/2 -translate-x-1 -translate-y-1/2 border-4 border-transparent border-r-red-600"></div>
+        </div>
+    </a>
 
-<svg xmlns="http://www.w3.org/2000/svg"
-class="w-5 h-5"
-fill="none"
-stroke="currentColor"
-stroke-width="2"
-viewBox="0 0 24 24">
-
-<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
-<path d="M16 17l5-5-5-5"/>
-<path d="M21 12H9"/>
-
-</svg>
-
-<span x-show="sidebarOpen">Logout</span>
-
-</a>
-
-<form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
-@csrf
-</form>
-
+    <form id="logout-form" action="{{ route('logout') }}" method="POST" class="hidden">
+        @csrf
+    </form>
 </div>
 
 </aside>
 
-    <!-- MAIN CONTENT -->
-   <main class="flex-1 p-6 space-y-6 overflow-y-auto h-screen">
+   <!-- MAIN CONTENT -->
+<main class="flex-1 p-8 space-y-8 overflow-y-auto h-screen bg-gradient-to-br from-slate-50 via-gray-50 to-indigo-50/30">
 
-        <!-- HEADER -->
-      <header class="bg-white shadow-sm border rounded-xl px-6 py-4 flex items-center justify-between">
-            <div class="flex items-center gap-4">
-
+    <!-- ENHANCED HEADER -->
+    <header class="bg-white/80 backdrop-blur-xl shadow-lg border border-white/50 rounded-2xl px-8 py-6 flex items-center justify-between">
+        <div class="flex items-center gap-5">
+            <div class="relative">
                 <img src="{{ asset('images/logo.jpg') }}"
-                     class="h-14 w-14 rounded-full shadow ring-2 ring-indigo-200">
+                     class="h-14 w-14 rounded-2xl shadow-lg ring-4 ring-indigo-100 object-cover">
+                <div class="absolute -bottom-1 -right-1 w-5 h-5 bg-emerald-500 rounded-full border-3 border-white shadow-sm flex items-center justify-center">
+                    <svg class="w-3 h-3 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"/>
+                    </svg>
+                </div>
+            </div>
 
-                <div>
-                    <h1 class="text-xl font-bold text-gray-800">
-                        Admin Dashboard
-                    </h1>
-                    <p class="text-sm text-gray-500">
-                        Tugawe Elementary School | Dauin District
-                    </p>
+            <div>
+                <h1 class="text-2xl font-black text-gray-900 tracking-tight">Admin Dashboard</h1>
+                <p class="text-sm text-gray-500 font-medium flex items-center gap-2">
+                    <svg class="w-4 h-4 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+                    </svg>
+                    Tugawe Elementary School • Dauin District
+                </p>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="flex items-center gap-3">
+            <div class="hidden md:flex items-center gap-2 px-4 py-2 bg-indigo-50 rounded-xl border border-indigo-100">
+                <span class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></span>
+                <span class="text-sm font-medium text-indigo-700">System Online</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Notification -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    @if(session('success'))
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const Toast = Swal.mixin({
+            toast: true,
+            position: 'top-end',
+            showConfirmButton: false,
+            timer: 3000,
+            timerProgressBar: true,
+            didOpen: (toast) => {
+                toast.addEventListener('mouseenter', Swal.stopTimer)
+                toast.addEventListener('mouseleave', Swal.resumeTimer)
+            }
+        });
+        
+        Toast.fire({
+            icon: 'success',
+            title: "{{ session('success') }}",
+            background: '#ffffff',
+            color: '#374151'
+        });
+    });
+    </script>
+    @endif
+
+    <!-- PAGE CONTENT -->
+    <div class="max-w-7xl mx-auto w-full space-y-8">
+
+        <!-- ENHANCED NAVIGATION TABS -->
+        <nav class="flex flex-wrap gap-2 p-2 bg-white/60 backdrop-blur-sm rounded-2xl border border-gray-200/60 shadow-sm">
+            <a href="{{ route('admin.dashboard') }}" 
+               class="group flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-600 text-white text-sm font-semibold shadow-lg shadow-indigo-500/30 transition-all duration-300 hover:shadow-xl hover:shadow-indigo-500/40">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                </svg>
+                Dashboard
+            </a>
+            <a href="{{ route('admin.students.index') }}" 
+               class="group flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-indigo-50 text-gray-700 hover:text-indigo-600 text-sm font-medium shadow-sm hover:shadow-md transition-all duration-300 border border-gray-200 hover:border-indigo-200">
+                <svg class="w-4 h-4 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                </svg>
+                Students
+            </a>
+            <a href="{{ route('admin.teachers.index') }}" 
+               class="group flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-emerald-50 text-gray-700 hover:text-emerald-600 text-sm font-medium shadow-sm hover:shadow-md transition-all duration-300 border border-gray-200 hover:border-emerald-200">
+                <svg class="w-4 h-4 text-emerald-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
+                </svg>
+                Teachers
+            </a>
+            <a href="{{ route('admin.sections.index') }}" 
+               class="group flex items-center gap-2 px-5 py-2.5 rounded-xl bg-white hover:bg-amber-50 text-gray-700 hover:text-amber-600 text-sm font-medium shadow-sm hover:shadow-md transition-all duration-300 border border-gray-200 hover:border-amber-200">
+                <svg class="w-4 h-4 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
+                </svg>
+                Sections
+            </a>
+        </nav>
+
+        <!-- ENHANCED DASHBOARD CARDS -->
+        <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+
+            <!-- STUDENTS CARD -->
+            <div class="group bg-white rounded-3xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-2xl hover:shadow-indigo-500/10 hover:-translate-y-1 transition-all duration-500">
+                <div class="h-32 bg-gradient-to-br from-indigo-500 to-violet-600 relative overflow-hidden p-6">
+                    <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-50"></div>
+                    
+                    <div class="relative flex items-start justify-between">
+                        <div>
+                            <p class="text-indigo-100 text-sm font-medium mb-1">Total Students</p>
+                            <p class="text-4xl font-black text-white">
+                                {{ number_format($totalStudents ?? 0) }}
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"/>
+                            </svg>
+                        </div>
+                    </div>
                 </div>
 
-            </div>
-        </header>
-
-
-        <!-- PAGE CONTENT -->
-        <main class="max-w-7xl mx-auto px-6 py-10 w-full">
-
-            <!-- NAVIGATION TABS -->
-            <div class="flex flex-wrap gap-3 mb-10">
-                <a href="{{ route('admin.dashboard') }}" class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm shadow">Dashboard</a>
-                <a href="{{ route('admin.students.index') }}" class="px-4 py-2 rounded-lg bg-white hover:bg-indigo-50 text-gray-700 text-sm shadow">Students</a>
-                <a href="{{ route('admin.teachers.index') }}" class="px-4 py-2 rounded-lg bg-white hover:bg-green-50 text-gray-700 text-sm shadow">Teachers</a>
-                <a href="{{ route('admin.sections.index') }}" class="px-4 py-2 rounded-lg bg-white hover:bg-yellow-50 text-gray-700 text-sm shadow">Sections</a>
-            </div>
-
-
-            <!-- DASHBOARD CARDS -->
-            <section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
-
-                <!-- STUDENTS -->
-                <div class="bg-white rounded-3xl shadow-lg p-6 hover:scale-105 transition">
+                <div class="p-6 space-y-4">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-sm font-semibold text-gray-500 uppercase">Total Students</h2>
-                        <span class="bg-indigo-100 text-indigo-600 p-3 rounded-xl">🎓</span>
+                        <span class="text-sm text-gray-500">Active Students</span>
+                        <span class="text-sm font-bold text-indigo-600">{{ $totalStudents ?? 0 }} students</span>
                     </div>
 
-                    <p class="text-5xl font-extrabold text-indigo-600 mt-4">
-                        {{ $totalStudents ?? 0 }}
-                    </p>
+                    <div class="h-px bg-gray-100"></div>
 
                     <a href="{{ route('admin.students.index') }}" 
-                   class="mt-4 inline-block text-sm font-medium text-indigo-600 hover:underline">
-                   Manage Students →
-                </a>
+                       class="flex items-center justify-between text-sm font-semibold text-gray-700 hover:text-indigo-600 transition-colors group/link">
+                        <span>Manage Students</span>
+                        <svg class="w-4 h-4 transition-transform group-hover/link:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </a>
 
-                <button onclick="openAddStudentModal()" 
-                    class="mt-6 w-full bg-gradient-to-r from-indigo-500 to-indigo-600 text-white rounded-2xl p-6 shadow-lg flex flex-col hover:scale-105 transition">
-
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-semibold text-lg">Add Student</h3>
-
-                        <span class="bg-white/20 p-2 rounded-full">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
-                            </svg>
-                        </span>
-                    </div>
-
-                    <p class="mt-2 text-sm text-indigo-100">
-                        Add new student with basic information
-                    </p>
-                </button>
-
+                    <button onclick="openAddStudentModal()" 
+                            class="w-full group/btn relative overflow-hidden bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl px-4 py-3 shadow-lg shadow-indigo-500/30 transition-all duration-300 flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                        </svg>
+                        <span class="font-semibold">Add New Student</span>
+                    </button>
+                </div>
             </div>
 
-
-                <!-- TEACHERS -->
-                <div class="bg-white rounded-3xl shadow-lg p-6 hover:scale-105 transition">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-sm font-semibold text-gray-500 uppercase">Total Teachers</h2>
-                        <span class="bg-green-100 text-green-600 p-3 rounded-xl">👩‍🏫</span>
-                    </div>
-
-                    <p class="text-5xl font-extrabold text-green-600 mt-4">
-                        {{ $totalTeachers ?? 0 }}
-                    </p>
-
-                      <a href="{{ route('admin.teachers.index') }}" 
-                   class="mt-4 inline-block text-sm font-medium text-green-600 hover:underline">
-                   Manage Teachers →
-                </a>
-
-                <button onclick="openAddTeacherModal()" 
-                    class="mt-6 w-full bg-gradient-to-r from-green-500 to-green-600 text-white rounded-2xl p-6 shadow-lg flex flex-col hover:scale-105 transition">
-
-                    <div class="flex items-center justify-between">
-                        <h3 class="font-semibold text-lg">Add Teacher</h3>
-
-                        <span class="bg-white/20 p-2 rounded-full">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            <!-- TEACHERS CARD -->
+            <div class="group bg-white rounded-3xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-2xl hover:shadow-emerald-500/10 hover:-translate-y-1 transition-all duration-500">
+                <div class="h-32 bg-gradient-to-br from-emerald-500 to-teal-600 relative overflow-hidden p-6">
+                    <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-50"></div>
+                    
+                    <div class="relative flex items-start justify-between">
+                        <div>
+                            <p class="text-emerald-100 text-sm font-medium mb-1">Total Teachers</p>
+                            <p class="text-4xl font-black text-white">
+                                {{ number_format($totalTeachers ?? 0) }}
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/>
                             </svg>
-                        </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-500">Active Faculty</span>
+                        <span class="text-sm font-bold text-emerald-600">{{ $totalTeachers ?? 0 }} teachers</span>
                     </div>
 
-                    <p class="mt-2 text-sm text-green-100">
-                        Create teacher account
-                    </p>
-                </button>
+                    <div class="h-px bg-gray-100"></div>
 
+                    <a href="{{ route('admin.teachers.index') }}" 
+                       class="flex items-center justify-between text-sm font-semibold text-gray-700 hover:text-emerald-600 transition-colors group/link">
+                        <span>Manage Teachers</span>
+                        <svg class="w-4 h-4 transition-transform group-hover/link:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </a>
+
+                    <button onclick="openAddTeacherModal()" 
+                            class="w-full group/btn relative overflow-hidden bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl px-4 py-3 shadow-lg shadow-emerald-500/30 transition-all duration-300 flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                        </svg>
+                        <span class="font-semibold">Add New Teacher</span>
+                    </button>
+                </div>
             </div>
 
-
-
-                <!-- SECTIONS -->
-                <div class="bg-white rounded-3xl shadow-lg p-6 hover:scale-105 transition">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-sm font-semibold text-gray-500 uppercase">Total Sections</h2>
-                        <span class="bg-orange-100 text-orange-600 p-3 rounded-xl">🏫</span>
-                    </div>
-
-                    <p class="text-5xl font-extrabold text-orange-600 mt-4">
-                        {{ $totalSections ?? 0 }}
-                    </p>
-  <a href="{{ route('admin.sections.index') }}" 
-        class="mt-4 inline-block text-sm font-medium text-orange-600 hover:underline">
-        Manage Sections →
-        </a>
-
-        <button onclick="openAddSectionModal()" 
-        class="mt-6 w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-2xl p-6 shadow-lg flex flex-col hover:scale-105 transition">
-
-
-        <div class="flex items-center justify-between">
-                        <h3 class="font-semibold text-lg">Add Section</h3>
-
-                        <span class="bg-white/20 p-2 rounded-full">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+            <!-- SECTIONS CARD -->
+            <div class="group bg-white rounded-3xl shadow-sm border border-gray-200 overflow-hidden hover:shadow-2xl hover:shadow-amber-500/10 hover:-translate-y-1 transition-all duration-500">
+                <div class="h-32 bg-gradient-to-br from-amber-500 to-orange-600 relative overflow-hidden p-6">
+                    <div class="absolute inset-0 bg-[url('data:image/svg+xml,%3Csvg width=\'60\' height=\'60\' viewBox=\'0 0 60 60\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cg fill=\'none\' fill-rule=\'evenodd\'%3E%3Cg fill=\'%23ffffff\' fill-opacity=\'0.1\'%3E%3Cpath d=\'M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z\'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E')] opacity-50"></div>
+                    
+                    <div class="relative flex items-start justify-between">
+                        <div>
+                            <p class="text-amber-100 text-sm font-medium mb-1">Total Sections</p>
+                            <p class="text-4xl font-black text-white">
+                                {{ number_format($totalSections ?? 0) }}
+                            </p>
+                        </div>
+                        <div class="w-12 h-12 rounded-xl bg-white/20 backdrop-blur-sm flex items-center justify-center">
+                            <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/>
                             </svg>
-                        </span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                        <span class="text-sm text-gray-500">Class Sections</span>
+                        <span class="text-sm font-bold text-amber-600">{{ $totalSections ?? 0 }} sections</span>
                     </div>
 
-   <p class="mt-2 text-sm text-bg-orange-100">
-                        Create section
-                    </p>
-</div>
-  
-        </button>
-    
+                    <div class="h-px bg-gray-100"></div>
 
-            </section>
+                    <a href="{{ route('admin.sections.index') }}" 
+                       class="flex items-center justify-between text-sm font-semibold text-gray-700 hover:text-amber-600 transition-colors group/link">
+                        <span>Manage Sections</span>
+                        <svg class="w-4 h-4 transition-transform group-hover/link:translate-x-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                        </svg>
+                    </a>
 
-        </main>
+                    <button onclick="openAddSectionModal()" 
+                            class="w-full group/btn relative overflow-hidden bg-amber-500 hover:bg-amber-600 text-white rounded-xl px-4 py-3 shadow-lg shadow-amber-500/30 transition-all duration-300 flex items-center justify-center gap-2">
+                        <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"/>
+                        </svg>
+                        <span class="font-semibold">Create Section</span>
+                    </button>
+                </div>
+            </div>
+
+        </section>
+
+    </div>
+</main>
+
 
     </div>
 </div>
