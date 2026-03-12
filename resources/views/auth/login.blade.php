@@ -306,51 +306,31 @@
             box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.1);
         }
 
-        /* Toggle Switch */
-        .toggle-switch {
-            position: relative;
-            width: 200px;
-            height: 44px;
-            background: #f1f5f9;
-            border-radius: 22px;
-            padding: 4px;
+        /* Custom Checkbox */
+        .custom-checkbox {
+            appearance: none;
+            width: 1.25rem;
+            height: 1.25rem;
+            border: 2px solid #cbd5e1;
+            border-radius: 0.375rem;
             cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
         }
-        .toggle-slider {
+        .custom-checkbox:checked {
+            background-color: var(--primary);
+            border-color: var(--primary);
+        }
+        .custom-checkbox:checked::after {
+            content: '';
             position: absolute;
-            width: 96px;
-            height: 36px;
-            background: white;
-            border-radius: 18px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-            left: 4px;
-        }
-        .toggle-switch.signup .toggle-slider {
-            transform: translateX(96px);
-        }
-        .toggle-text {
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-            font-size: 14px;
-            font-weight: 600;
-            transition: color 0.3s;
-            z-index: 1;
-        }
-        .toggle-text.signin {
-            left: 24px;
-            color: var(--primary);
-        }
-        .toggle-text.signup {
-            right: 24px;
-            color: var(--text-muted);
-        }
-        .toggle-switch.signup .toggle-text.signin {
-            color: var(--text-muted);
-        }
-        .toggle-switch.signup .toggle-text.signup {
-            color: var(--primary);
+            left: 5px;
+            top: 2px;
+            width: 5px;
+            height: 10px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
         }
     </style>
 </head>
@@ -815,79 +795,124 @@
     <div id="sidePanelOverlay" class="side-panel-overlay" onclick="closeAuthPanel()"></div>
     
     <div id="authSidePanel" class="side-panel">
-        <div class="min-h-full flex flex-col">
+        <div class="min-h-full flex flex-col bg-gradient-to-b from-slate-50/50 to-white">
             <!-- Header -->
             <div class="p-6 border-b border-slate-100 flex items-center justify-between bg-white sticky top-0 z-10">
                 <div class="flex items-center gap-3">
-                    <img src="{{ asset('images/logo.jpg') }}" class="h-10 w-10 rounded-xl object-cover shadow-md">
+                    <div class="relative">
+                        <img src="{{ asset('images/logo.jpg') }}" class="h-10 w-10 rounded-xl object-cover shadow-md ring-2 ring-teal-100">
+                        <div class="absolute -bottom-1 -right-1 w-3 h-3 bg-teal-500 rounded-full border-2 border-white"></div>
+                    </div>
                     <div>
-                        <h2 class="font-bold text-slate-900">Tugawe ES Portal</h2>
+                        <h2 class="font-bold text-slate-900 text-lg">Tugawe ES Portal</h2>
                         <p class="text-xs text-slate-500">Student Management System</p>
                     </div>
                 </div>
-                <button onclick="closeAuthPanel()" class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500 hover:bg-slate-200 hover:text-slate-700 transition-colors">
+                <button onclick="closeAuthPanel()" class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-700 transition-all duration-200 hover:rotate-90">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
                     </svg>
                 </button>
             </div>
 
+            <!-- Auth Mode Indicator -->
+            <div class="px-6 pt-6 pb-2">
+                <div class="flex items-center gap-3 mb-2">
+                    <div id="authModeIcon" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-teal-600 flex items-center justify-center shadow-lg shadow-teal-500/25 transition-all duration-300">
+                        <svg id="signinIcon" class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1"/>
+                        </svg>
+                        <svg id="signupIcon" class="w-6 h-6 text-white hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 id="authTitle" class="text-xl font-bold text-slate-900 transition-all duration-300">Welcome Back</h3>
+                        <p id="authSubtitle" class="text-sm text-slate-500 transition-all duration-300">Sign in to access your account</p>
+                    </div>
+                </div>
+            </div>
+
             <!-- Toggle Switch -->
-            <div class="p-6 pb-2">
-                <div class="toggle-switch" id="authToggle" onclick="toggleAuthMode()">
-                    <div class="toggle-slider"></div>
-                    <span class="toggle-text signin">Sign In</span>
-                    <span class="toggle-text signup">Sign Up</span>
+            <div class="px-6 py-4">
+                <div class="relative bg-slate-100 rounded-2xl p-1.5 flex items-center">
+                    <div id="toggleSlider" class="absolute left-1.5 w-[calc(50%-6px)] h-[calc(100%-12px)] bg-white rounded-xl shadow-sm transition-all duration-300 ease-out"></div>
+                    <button onclick="switchAuthMode('login')" id="loginTab" class="relative z-10 flex-1 py-2.5 text-sm font-semibold text-teal-700 transition-colors duration-300 text-center">
+                        Sign In
+                    </button>
+                    <button onclick="switchAuthMode('register')" id="registerTab" class="relative z-10 flex-1 py-2.5 text-sm font-semibold text-slate-500 transition-colors duration-300 text-center">
+                        Student Sign Up
+                    </button>
                 </div>
             </div>
 
             <!-- Forms Container -->
-            <div class="flex-1 p-6 relative">
+            <div class="flex-1 p-6 relative overflow-hidden">
                 <!-- Login Form -->
-                <div id="loginForm" class="form-slide active">
+                <div id="loginForm" class="form-slide active space-y-5">
                     <form method="POST" action="{{ route('login') }}" class="space-y-5" onsubmit="handleAuthSubmit(event, 'login')">
                         @csrf
                         
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-2">Username</label>
-                            <input type="text" name="username" required
-                                   class="input-field w-full px-4 py-3 rounded-xl outline-none bg-slate-50"
-                                   placeholder="Enter your username">
-                            @error('username')
-                                <p class="text-red-500 text-sm mt-2 flex items-center gap-1">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                                    </svg>
-                                    {{ $message }}
-                                </p>
-                            @enderror
-                        </div>
+                        <div class="space-y-4">
+                            <div class="group">
+                                <label class="block text-sm font-semibold text-slate-700 mb-2 group-focus-within:text-teal-600 transition-colors">Username</label>
+                                <div class="relative">
+                                    <div class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-teal-500 transition-colors">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+                                        </svg>
+                                    </div>
+                                    <input type="text" name="username" required
+                                           class="input-field w-full pl-12 pr-4 py-3.5 rounded-xl outline-none bg-white border-2 border-slate-200 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all"
+                                           placeholder="Enter your username">
+                                </div>
+                                @error('username')
+                                    <p class="text-red-500 text-sm mt-2 flex items-center gap-1 animate-pulse">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                                        </svg>
+                                        {{ $message }}
+                                    </p>
+                                @enderror
+                            </div>
 
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-2">Password</label>
-                            <div class="relative">
-                                <input type="password" name="password" id="loginPassword" required
-                                       class="input-field w-full px-4 py-3 rounded-xl outline-none bg-slate-50 pr-12"
-                                       placeholder="Enter your password">
-                                <button type="button" onclick="togglePassword('loginPassword')" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                    </svg>
-                                </button>
+                            <div class="group">
+                                <label class="block text-sm font-semibold text-slate-700 mb-2 group-focus-within:text-teal-600 transition-colors">Password</label>
+                                <div class="relative">
+                                    <div class="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-teal-500 transition-colors">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                                        </svg>
+                                    </div>
+                                    <input type="password" name="password" id="loginPassword" required
+                                           class="input-field w-full pl-12 pr-12 py-3.5 rounded-xl outline-none bg-white border-2 border-slate-200 focus:border-teal-500 focus:ring-4 focus:ring-teal-500/10 transition-all"
+                                           placeholder="Enter your password">
+                                    <button type="button" onclick="togglePassword('loginPassword')" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors p-1 hover:bg-slate-100 rounded-lg">
+                                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                                        </svg>
+                                    </button>
+                                </div>
                             </div>
                         </div>
 
                         <div class="flex items-center justify-between text-sm">
-                            <label class="flex items-center gap-2 cursor-pointer">
-                                <input type="checkbox" class="w-4 h-4 rounded border-slate-300 text-teal-600 focus:ring-teal-500">
-                                <span class="text-slate-600">Remember me</span>
+                            <label class="flex items-center gap-2 cursor-pointer group">
+                                <div class="relative">
+                                    <input type="checkbox" class="peer sr-only">
+                                    <div class="w-5 h-5 border-2 border-slate-300 rounded-md peer-checked:bg-teal-500 peer-checked:border-teal-500 transition-all"></div>
+                                    <svg class="w-3 h-3 text-white absolute top-1 left-1 opacity-0 peer-checked:opacity-100 transition-opacity pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/>
+                                    </svg>
+                                </div>
+                                <span class="text-slate-600 group-hover:text-slate-800 transition-colors">Remember me</span>
                             </label>
-                            <a href="#" class="text-teal-600 hover:text-teal-700 font-medium">Forgot password?</a>
+                            <a href="#" class="text-teal-600 hover:text-teal-700 font-semibold hover:underline decoration-2 underline-offset-4 transition-all">Forgot password?</a>
                         </div>
 
-                        <button type="submit" id="loginSubmitBtn" class="w-full btn-primary text-white py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 shadow-lg shadow-teal-500/30">
-                            <span id="loginBtnText">Sign In</span>
+                        <button type="submit" id="loginSubmitBtn" class="w-full btn-primary text-white py-4 rounded-xl font-bold text-base flex items-center justify-center gap-2 shadow-xl shadow-teal-500/30 hover:shadow-teal-500/40 transform hover:-translate-y-0.5 transition-all duration-200">
+                            <span id="loginBtnText">Sign In to Portal</span>
                             <svg id="loginSpinner" class="hidden w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
@@ -895,104 +920,200 @@
                         </button>
                     </form>
 
-                    <div class="mt-8 pt-6 border-t border-slate-100">
-                        <p class="text-sm text-slate-500 text-center mb-4">Or continue with</p>
-                        <div class="grid grid-cols-2 gap-3">
-                            <button class="flex items-center justify-center gap-2 px-4 py-2.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors text-sm font-medium text-slate-700">
-                                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor">
-                                    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
-                                    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-                                    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
-                                    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                    <!-- Help Box -->
+                    <div class="mt-6 p-4 bg-blue-50 border border-blue-100 rounded-xl">
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-blue-100 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                                 </svg>
-                                Google
-                            </button>
-                            <button class="flex items-center justify-center gap-2 px-4 py-2.5 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors text-sm font-medium text-slate-700">
-                                <svg class="w-5 h-5 text-[#1877F2]" fill="currentColor" viewBox="0 0 24 24">
-                                    <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
-                                </svg>
-                                Facebook
-                            </button>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-blue-900 mb-1">Need Help?</p>
+                                <p class="text-xs text-blue-700 leading-relaxed">Contact your class adviser or the school admin office if you're having trouble signing in.</p>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <!-- Register Form -->
-                <div id="registerForm" class="form-slide">
-                    <form method="POST" action="{{ route('register') }}" class="space-y-4" onsubmit="handleAuthSubmit(event, 'register')">
-                        @csrf
-                        
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label class="block text-sm font-semibold text-slate-700 mb-2">First Name</label>
-                                <input type="text" name="first_name" required
-                                       class="input-field w-full px-4 py-3 rounded-xl outline-none bg-slate-50"
-                                       placeholder="First">
+                <!-- Student Registration Form -->
+                <div id="registerForm" class="form-slide exit-left space-y-5">
+                    <div class="bg-gradient-to-r from-orange-50 to-amber-50 border border-orange-100 rounded-xl p-4 mb-4">
+                        <div class="flex items-center gap-3">
+                            <div class="w-10 h-10 rounded-full bg-orange-100 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-5 h-5 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                </svg>
                             </div>
                             <div>
-                                <label class="block text-sm font-semibold text-slate-700 mb-2">Last Name</label>
-                                <input type="text" name="last_name" required
-                                       class="input-field w-full px-4 py-3 rounded-xl outline-none bg-slate-50"
-                                       placeholder="Last">
+                                <p class="text-sm font-bold text-orange-900">Student Registration Only</p>
+                                <p class="text-xs text-orange-700">This portal is exclusively for enrolled students.</p>
                             </div>
                         </div>
+                    </div>
 
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-2">Email Address</label>
-                            <input type="email" name="email" required
-                                   class="input-field w-full px-4 py-3 rounded-xl outline-none bg-slate-50"
-                                   placeholder="your@email.com">
-                        </div>
+                    <form method="POST" action="{{ route('register') }}" enctype="multipart/form-data" class="space-y-4">
+@csrf
 
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-2">Username</label>
-                            <input type="text" name="username" required
-                                   class="input-field w-full px-4 py-3 rounded-xl outline-none bg-slate-50"
-                                   placeholder="Choose username">
-                        </div>
+<!-- Name -->
+<div class="grid grid-cols-3 gap-4">
+    <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">First Name</label>
+        <input type="text" name="first_name" required
+        class="input-field w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-teal-500">
+    </div>
 
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-2">Password</label>
-                            <div class="relative">
-                                <input type="password" name="password" id="regPassword" required
-                                       class="input-field w-full px-4 py-3 rounded-xl outline-none bg-slate-50 pr-12"
-                                       placeholder="Create password">
-                                <button type="button" onclick="togglePassword('regPassword')" class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors">
-                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
-                                    </svg>
-                                </button>
+    <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Middle Name</label>
+        <input type="text" name="middle_name"
+        class="input-field w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-teal-500">
+    </div>
+
+    <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Last Name</label>
+        <input type="text" name="last_name" required
+        class="input-field w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-teal-500">
+    </div>
+</div>
+
+<!-- Suffix + Birthday -->
+<div class="grid grid-cols-2 gap-4">
+
+    <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Suffix</label>
+        <input type="text" name="suffix"
+        class="input-field w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-teal-500"
+        placeholder="Jr., III">
+    </div>
+
+    <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Birthday</label>
+        <input type="date" name="birthday" required
+        class="input-field w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-teal-500">
+    </div>
+
+</div>
+
+<!-- LRN + Sex -->
+<div class="grid grid-cols-2 gap-4">
+
+    <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">LRN</label>
+        <input type="text" name="lrn" id="lrn"
+        maxlength="12" required
+        value="120231"
+        class="input-field w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-teal-500">
+    </div>
+
+    <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Sex</label>
+        <select name="sex"
+        class="input-field w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-teal-500">
+            <option value="">Select Sex</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+        </select>
+    </div>
+
+</div>
+
+<!-- Email + Username -->
+<div class="grid grid-cols-2 gap-4">
+
+    <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Email</label>
+        <input type="email" name="email"
+        class="input-field w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-teal-500">
+    </div>
+
+    <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Username</label>
+        <input type="text" name="username"
+        placeholder="Leave blank to auto generate"
+        class="input-field w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-teal-500">
+    </div>
+
+</div>
+
+<!-- Contact + Address -->
+<div class="grid grid-cols-2 gap-4">
+
+    <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Contact Number</label>
+
+        <div class="flex items-center gap-2">
+            <span class="px-3 py-3 bg-gray-100 rounded-xl border text-sm">+63</span>
+
+            <input type="text" name="contact_number"
+            maxlength="13"
+            class="input-field w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-teal-500"
+            placeholder="917 123 4567">
+        </div>
+    </div>
+
+    <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Address</label>
+        <input type="text" name="address"
+        class="input-field w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-teal-500">
+    </div>
+
+</div>
+
+<!-- Password -->
+<div class="grid grid-cols-2 gap-4">
+
+    <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Password</label>
+        <input type="password" name="password" required
+        class="input-field w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-teal-500">
+    </div>
+
+    <div>
+        <label class="block text-sm font-semibold text-slate-700 mb-2">Confirm Password</label>
+        <input type="password" name="password_confirmation" required
+        class="input-field w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-teal-500">
+    </div>
+
+</div>
+
+<!-- Photo -->
+<div>
+<label class="block text-sm font-semibold text-slate-700 mb-2">Photo</label>
+<input type="file" name="photo" accept="image/*"
+class="block w-full text-sm text-slate-500">
+</div>
+
+<button type="submit"
+class="w-full btn-accent text-white py-4 rounded-xl font-bold shadow-xl">
+Create Student Account
+</button>
+
+</form>
+
+                    <!-- Verification Note -->
+                    <div class="mt-4 p-4 bg-amber-50 border border-amber-100 rounded-xl">
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-amber-100 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-amber-900 mb-1">Account Verification Required</p>
+                                <p class="text-xs text-amber-800 leading-relaxed">Your account will be reviewed by the school admin before activation. You'll receive a notification once approved.</p>
                             </div>
                         </div>
-
-                        <div>
-                            <label class="block text-sm font-semibold text-slate-700 mb-2">Confirm Password</label>
-                            <input type="password" name="password_confirmation" required
-                                   class="input-field w-full px-4 py-3 rounded-xl outline-none bg-slate-50"
-                                   placeholder="Confirm password">
-                        </div>
-
-                        <div class="flex items-start gap-2">
-                            <input type="checkbox" required class="w-4 h-4 mt-1 rounded border-slate-300 text-teal-600 focus:ring-teal-500">
-                            <span class="text-sm text-slate-600">I agree to the <a href="#" class="text-teal-600 hover:underline font-medium">Terms of Service</a> and <a href="#" class="text-teal-600 hover:underline font-medium">Privacy Policy</a></span>
-                        </div>
-
-                        <button type="submit" id="regSubmitBtn" class="w-full btn-accent text-white py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 shadow-lg shadow-orange-500/30">
-                            <span id="regBtnText">Create Account</span>
-                            <svg id="regSpinner" class="hidden w-5 h-5 animate-spin" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                            </svg>
-                        </button>
-                    </form>
+                    </div>
                 </div>
             </div>
 
             <!-- Footer -->
-            <div class="p-6 border-t border-slate-100 bg-slate-50">
-                <p class="text-xs text-center text-slate-500">
-                    Protected by reCAPTCHA and subject to the Google Privacy Policy and Terms of Service.
+            <div class="p-6 border-t border-slate-100 bg-slate-50/50">
+                <p class="text-xs text-center text-slate-500 flex items-center justify-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                    Secured by Tugawe ES Admin • DepEd Negros Oriental
                 </p>
             </div>
         </div>
@@ -1121,11 +1242,9 @@
             document.body.style.overflow = 'hidden';
             
             if (mode === 'register') {
-                document.getElementById('authToggle').classList.add('signup');
-                showRegisterForm();
+                switchAuthMode('register');
             } else {
-                document.getElementById('authToggle').classList.remove('signup');
-                showLoginForm();
+                switchAuthMode('login');
             }
         }
 
@@ -1138,35 +1257,62 @@
             document.body.style.overflow = '';
         }
 
-        function toggleAuthMode() {
-            const toggle = document.getElementById('authToggle');
-            toggle.classList.toggle('signup');
+        function switchAuthMode(mode) {
+            const slider = document.getElementById('toggleSlider');
+            const loginTab = document.getElementById('loginTab');
+            const registerTab = document.getElementById('registerTab');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
             
-            if (toggle.classList.contains('signup')) {
-                showRegisterForm();
+            // Update toggle slider
+            if (mode === 'register') {
+                slider.style.transform = 'translateX(100%)';
+                loginTab.classList.remove('text-teal-700');
+                loginTab.classList.add('text-slate-500');
+                registerTab.classList.remove('text-slate-500');
+                registerTab.classList.add('text-orange-600');
+                
+                // Update header
+                document.getElementById('authTitle').textContent = 'Student Registration';
+                document.getElementById('authSubtitle').textContent = 'Create your student account';
+                document.getElementById('signinIcon').classList.add('hidden');
+                document.getElementById('signupIcon').classList.remove('hidden');
+                document.getElementById('authModeIcon').classList.remove('from-teal-500', 'to-teal-600');
+                document.getElementById('authModeIcon').classList.add('from-orange-500', 'to-orange-600');
+                
+                // Switch forms
+                loginForm.classList.remove('active');
+                loginForm.classList.add('exit-left');
+                registerForm.classList.add('active');
+                registerForm.classList.remove('exit-left');
             } else {
-                showLoginForm();
+                slider.style.transform = 'translateX(0)';
+                loginTab.classList.add('text-teal-700');
+                loginTab.classList.remove('text-slate-500');
+                registerTab.classList.add('text-slate-500');
+                registerTab.classList.remove('text-orange-600');
+                
+                // Update header
+                document.getElementById('authTitle').textContent = 'Welcome Back';
+                document.getElementById('authSubtitle').textContent = 'Sign in to access your account';
+                document.getElementById('signinIcon').classList.remove('hidden');
+                document.getElementById('signupIcon').classList.add('hidden');
+                document.getElementById('authModeIcon').classList.add('from-teal-500', 'to-teal-600');
+                document.getElementById('authModeIcon').classList.remove('from-orange-500', 'to-orange-600');
+                
+                // Switch forms
+                registerForm.classList.remove('active');
+                registerForm.classList.add('exit-left');
+                loginForm.classList.add('active');
+                loginForm.classList.remove('exit-left');
             }
-        }
-
-        function showLoginForm() {
-            document.getElementById('loginForm').classList.add('active');
-            document.getElementById('loginForm').classList.remove('exit-left');
-            document.getElementById('registerForm').classList.remove('active');
-            document.getElementById('registerForm').classList.add('exit-left');
-        }
-
-        function showRegisterForm() {
-            document.getElementById('registerForm').classList.add('active');
-            document.getElementById('registerForm').classList.remove('exit-left');
-            document.getElementById('loginForm').classList.remove('active');
-            document.getElementById('loginForm').classList.add('exit-left');
         }
 
         // Password Toggle
         function togglePassword(inputId) {
             const input = document.getElementById(inputId);
-            input.type = input.type === 'password' ? 'text' : 'password';
+            const type = input.type === 'password' ? 'text' : 'password';
+            input.type = type;
         }
 
         // Form Submit Handler
@@ -1177,14 +1323,14 @@
             const spinner = type === 'login' ? document.getElementById('loginSpinner') : document.getElementById('regSpinner');
             
             btn.disabled = true;
-            btn.classList.add('opacity-75');
+            btn.classList.add('opacity-75', 'cursor-not-allowed');
             text.textContent = type === 'login' ? 'Signing in...' : 'Creating account...';
             spinner.classList.remove('hidden');
             
             // Submit the form after a brief delay to show loading state
             setTimeout(() => {
                 event.target.submit();
-            }, 500);
+            }, 800);
         }
 
         // Modal Functions

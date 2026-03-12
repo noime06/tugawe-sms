@@ -34,7 +34,7 @@ class User extends Authenticatable implements MustVerifyEmail
     'email',
     'password',
     'role_id',
-  
+  'email_verified_at',
 
 
 ];
