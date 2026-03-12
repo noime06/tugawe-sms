@@ -464,5 +464,15 @@ Route::put('/sections/{section}/unenroll-all', [App\Http\Controllers\Teacher\Das
     Route::post('/admin/students/{student}/update-status', [App\Http\Controllers\Admin\GraduationController::class, 'updateStatus']);
   
 
-
+// MARCH 12, 2026
+// Social Authentication Routes
+Route::prefix('auth')->group(function () {
+    Route::get('{provider}/redirect', [App\Http\Controllers\Auth\SocialiteController::class, 'redirectToProvider'])
+        ->name('social.redirect')
+        ->where('provider', 'google|facebook');
+        
+    Route::get('{provider}/callback', [App\Http\Controllers\Auth\SocialiteController::class, 'handleProviderCallback'])
+        ->name('social.callback')
+        ->where('provider', 'google|facebook');
+});
 require __DIR__.'/auth.php';
